@@ -166,6 +166,4 @@ gunicorn app:app
 
 **Rosa Raad**
 
-SoatNegar is independently designed and developed by Rosa Raad, including its backend implementation, audio signal processing, feature extraction, interactive visualizations, and responsive frontend.
-
 [GitHub](https://github.com/rosaraad)
