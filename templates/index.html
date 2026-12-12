@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>آزمایشگاه تحلیل صوت</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="page-shell">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">♫</div>
+        <div>
+          <strong>صوت‌نگار</strong>
+          <span>Audio Lab</span>
+        </div>
+      </div>
+
+      <a class="nav-item active" href="#overview"><span>▦</span> نمای کلی</a>
+      <a class="nav-item" href="#time"><span>⌁</span>ویژگی‌های حوزه زمان</a>
+      <a class="nav-item" href="#frequency"><span>〰</span>ویژگی‌های حوزه فرکانس</a>
+      <a class="nav-item" href="#mfcc"><span>▥</span>ویژگی‌های حوزه زمان-فرکانس</a>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <h1>آزمایشگاه تحلیل صوت</h1>
+          <p class="subtitle">فایل صوتی‌تان را بارگذاری کنید و ویژگی‌های سیگنال را ببینید.</p>
+        </div>
+        <button type="button" id="language-toggle" class="language-switch">
+          EN <span> / </span> FA
+        </button>
+      </header>
+
+      {% with messages = get_flashed_messages() %}
+      {% if messages %}
+      <div class="alert">
+        {% for message in messages %}
+        <div>{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <section class="upload-panel" id="overview">
+
+        <div class="upload-copy">
+          <div class="upload-icon">↑</div>
+          <div>
+            <h2>شروع تحلیل جدید</h2>
+            <p>یک فایل صوتی انتخاب کنید تا ویژگی‌های آن استخراج و نمایش داده شوند.</p>
+            <small>فرمت‌های مجاز: WAV، MP3، M4A، FLAC، OGG · حداکثر ۳۰ مگابایت</small>
+          </div>
+        </div>
+
+        <form class="upload-form" method="POST" enctype="multipart/form-data">
+          <label class="file-picker" for="audio-file">انتخاب فایل صوتی</label>
+          <input id="audio-file" type="file" name="audio" accept=".wav,.mp3,.m4a,.flac,.ogg,.aac" required>
+          <span id="file-name">هنوز فایلی انتخاب نشده</span>
+          <button type="submit">تحلیل فایل <span>←</span></button>
+        </form>
+
+        <div id="audio-preview" class="audio-preview" style="display: none;">
+          <div class="audio-file-info">
+            <span class="audio-icon">♫</span>
+            <div>
+              <p>فایل انتخاب‌شده</p>
+              <span id="preview-file-name"></span>
+            </div>
+          </div>
+          <audio id="audio-player" controls></audio>
+        </div>
+
+      </section>
+
+      {% if result %}
+
+      <div class="result-heading">
+        <div>
+          <h2>نتیجه تحلیل فایل</h2>
+        </div>
+        <div class="file-chip">♫ {{ filename }}</div>
+      </div>
+
+      <section class="stats-grid">
+
+        <article class="stat-card">
+          <div class="stat-info">
+            <div class="stat-symbol purple">◷</div>
+            <span>مدت زمان</span>
+          </div>
+          <strong>{{ "%.2f"|format(result.metadata.duration) }} <small>ثانیه</small></strong>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-info">
+            <div class="stat-symbol blue">⌁</div>
+            <span>نرخ نمونه‌برداری</span>
+          </div>
+          <strong>{{ "{:,}".format(result.metadata.sample_rate) }} <small>Hz</small></strong>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-info">
+            <div class="stat-symbol peach">▤</div>
+            <span>تعداد نمونه‌ها</span>
+          </div>
+          <strong>{{ "{:,}".format(result.metadata.samples) }}</strong>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-info">
+            <div class="stat-symbol green">◉</div>
+            <span>کانال تحلیل</span>
+          </div>
+          <strong>Mono</strong>
+        </article>
+
+      </section>
+
+      <section class="section-block" id="time">
+
+        <div class="section-title">
+          <div class="section-icon purple">⌁</div>
+          <div>
+            <h2>ویژگی‌های حوزه زمان</h2>
+            <p>رفتار دامنه سیگنال در طول زمان</p>
+          </div>
+        </div>
+
+        <div class="metric-grid three">
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <h3>RMS</h3>
+              <span class="tag">شدت انرژی</span>
+            </div>
+            <strong>{{ "%.4f"|format(result.time.rms.mean) }}</strong>
+            <p>میانگین انرژی کوتاه‌مدت سیگنال را نشان می‌دهد. مقدار بالاتر معمولاً به دامنه یا انرژی بیشتر اشاره دارد.
+            </p>
+            <div class="mini-values">
+              <span data-fa="کمینه" data-en="Minimum">کمینه</span>
+              {{ "%.3f"|format(result.time.rms.min) }}
+              <i></i>
+              <span data-fa="بیشینه" data-en="Maximum">بیشینه</span>
+              {{ "%.3f"|format(result.time.rms.max) }}
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <h3>ZCR</h3>
+              <span class="tag">نرخ عبور از صفر</span>
+            </div>
+            <strong>{{ "%.4f"|format(result.time.zcr.mean) }}</strong>
+            <p>نرخ عبور سیگنال از صفر را اندازه می‌گیرد. مقدار بیشتر می‌تواند با مؤلفه‌های پرفرکانس یا نویز همراه باشد.
+            </p>
+            <div class="mini-values">
+              <span data-fa="کمینه" data-en="Minimum">کمینه</span>
+              {{ "%.3f"|format(result.time.zcr.min) }}
+              <i></i>
+              <span data-fa="بیشینه" data-en="Maximum">بیشینه</span>
+              {{ "%.3f"|format(result.time.zcr.max) }}
+            </div>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <h3>Temporal Centroid</h3>
+              <span class="tag">مرکز زمانی انرژی</span>
+            </div>
+            <strong>{{ "%.2f"|format(result.time.temporal_centroid) }} <small>ثانیه</small></strong>
+            <p>نقطه تعادل انرژی در محور زمان است و نشان می‌دهد انرژی صوت در کدام بخش زمانی متمرکزتر است.</p>
+          </article>
+
+        </div>
+
+        <article class="chart-card">
+          <div class="chart-heading">
+            <div>
+              <h3>Amplitude Envelope</h3>
+              <p>پوش دامنه و تغییرات شدت سیگنال در طول زمان</p>
+            </div>
+            <span class="chart-label">دامنه</span>
+          </div>
+          <div id="envelope-chart" class="chart"></div>
+        </article>
+
+        <div class="chart-grid">
+          <article class="chart-card">
+            <h3>RMS در طول زمان</h3>
+            <div id="rms-chart" class="chart small-chart"></div>
+          </article>
+
+          <article class="chart-card">
+            <h3>ZCR در طول زمان</h3>
+            <div id="zcr-chart" class="chart small-chart"></div>
+          </article>
+        </div>
+
+      </section>
+
+      <section class="section-block" id="frequency">
+
+        <div class="section-title">
+          <div class="section-icon blue">〰</div>
+          <div>
+            <h2>ویژگی‌های حوزه فرکانس</h2>
+            <p>توزیع انرژی در فرکانس‌های مختلف</p>
+          </div>
+        </div>
+
+        <div class="metric-grid three">
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <h3>Spectral Centroid</h3>
+              <span class="tag">مرکز طیف</span>
+            </div>
+            <strong>{{ "%.1f"|format(result.frequency.spectral_centroid.mean) }} <small>Hz</small></strong>
+            <p>مرکز ثقل طیف فرکانسی است و معمولاً به‌عنوان شاخصی از روشنایی صوت استفاده می‌شود.</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <h3>Spectral Bandwidth</h3>
+              <span class="tag">پهنای طیف</span>
+            </div>
+            <strong>{{ "%.1f"|format(result.frequency.spectral_bandwidth.mean) }} <small>Hz</small></strong>
+            <p>میزان پراکندگی انرژی فرکانسی پیرامون مرکز طیف را نشان می‌دهد.</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <h3>Spectral Contrast</h3>
+              <span class="tag">تضاد طیفی</span>
+            </div>
+            <strong>{{ "%.2f"|format(result.frequency.spectral_contrast|map(attribute='mean')|sum /
+              (result.frequency.spectral_contrast|length)) }}</strong>
+            <p>اختلاف میان قله‌ها و دره‌های انرژی در باندهای فرکانسی را توصیف می‌کند.</p>
+          </article>
+
+        </div>
+
+        <div class="chart-grid">
+          <article class="chart-card">
+            <h3>Spectral Centroid در طول زمان</h3>
+            <div id="centroid-chart" class="chart small-chart"></div>
+          </article>
+
+          <article class="chart-card">
+            <h3>Spectral Bandwidth در طول زمان</h3>
+            <div id="bandwidth-chart" class="chart small-chart"></div>
+          </article>
+        </div>
+
+        <article class="chart-card">
+          <h3>Spectral Contrast در باندهای مختلف</h3>
+          <div id="contrast-chart" class="chart small-chart"></div>
+          <p class="chart-footnote">هر خط نمایانگر یک باند فرکانسی است.</p>
+        </article>
+
+      </section>
+
+      <section class="section-block" id="mfcc">
+
+        <div class="section-title">
+          <div class="section-icon peach">▥</div>
+          <div>
+            <h2>ویژگی‌های زمان ـ فرکانس</h2>
+            <p>نمایش تغییر ویژگی‌های طیفی در طول زمان</p>
+          </div>
+        </div>
+
+        <article class="chart-card">
+          <div class="chart-heading">
+            <div>
+              <h3>MFCC Heatmap</h3>
+              <p>نمایش ۱۳ ضریب MFCC در فریم‌های متوالی صوت</p>
+            </div>
+            <span class="chart-label">13 Coefficients</span>
+          </div>
+
+          <div id="mfcc-chart" class="chart mfcc-chart"></div>
+
+          <p class="chart-footnote"
+            data-fa="ضرایب MFCC خلاصه‌ای فشرده از شکل طیف هستند و الگوی کلی آن‌ها برای تحلیل و مقایسه استفاده می‌شود."
+            data-en="MFCC coefficients provide a compact representation of the spectral shape. Their overall patterns are used for analysis and comparison.">
+            ضرایب MFCC خلاصه‌ای فشرده از شکل طیف هستند و الگوی کلی آن‌ها برای تحلیل و مقایسه استفاده می‌شود.
+          </p>
+        </article>
+
+      </section>
+
+      {% else %}
+
+      <section class="empty-state">
+        <div class="empty-illustration">
+          <span>♫</span>
+          <i></i>
+          <b></b>
+          <em></em>
+        </div>
+        <h2>آماده‌ی بررسی سیگنال هستیم</h2>
+        <p>بعد از انتخاب فایل، نمودارها و مقادیر ویژگی‌ها در همین صفحه نمایش داده می‌شوند.</p>
+      </section>
+
+      {% endif %}
+
+      <footer class="footer">
+        <div class="footer-copy">
+          <span data-fa="تمامی حقوق برای " data-en="All rights reserved to ">تمامی حقوق برای </span>
+          <a href="https://github.com/rosaraad" target="_blank" rel="noopener noreferrer">Rosa Raad</a>
+          <span data-fa=" محفوظ است. © ۲۰۲۶" data-en=""></span>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/rosaraad" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="YOUR_LINKEDIN_URL" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  {% if result %}
+  <script>
+    const time = {{ result.time | tojson }};
+    const freq = {{ result.frequency | tojson }};
+    const mfcc = {{ result.mfcc | tojson }};
+
+    const baseLayout = {
+      margin: { l: 48, r: 18, t: 12, b: 42 },
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(0,0,0,0)",
+      font: { family: "Vazirmatn, sans-serif", color: "#68708a", size: 11 },
+      xaxis: { title: "زمان (ثانیه)", gridcolor: "#edf0f7", zerolinecolor: "#edf0f7" },
+      yaxis: { gridcolor: "#edf0f7", zerolinecolor: "#edf0f7" },
+      showlegend: false
+    };
+
+    const config = { responsive: true, displayModeBar: false };
+
+    function lineChart(id, x, y, name, color, yTitle = "مقدار") {
+      const layout = structuredClone(baseLayout);
+      layout.yaxis.title = yTitle;
+
+      Plotly.newPlot(id, [{
+        x, y, type: "scatter", mode: "lines", name,
+        line: { color, width: 2 },
+        fill: "tozeroy",
+        fillcolor: "rgba(126, 105, 220, 0.08)"
+      }], layout, config);
+    }
+
+    lineChart("envelope-chart", time.envelope_times, time.envelope_values, "Envelope", "#8069dc", "دامنه");
+    lineChart("rms-chart", time.rms_times, time.rms_values, "RMS", "#8069dc");
+    lineChart("zcr-chart", time.rms_times, time.zcr_values, "ZCR", "#43a6c8");
+    lineChart("centroid-chart", freq.times, freq.centroid_values, "Centroid", "#43a6c8", "Hz");
+    lineChart("bandwidth-chart", freq.times, freq.bandwidth_values, "Bandwidth", "#e7a16d", "Hz");
+
+    const contrastTraces = freq.contrast_values.map((row, i) => ({
+      x: freq.times,
+      y: row,
+      type: "scatter",
+      mode: "lines",
+      name: `Band ${i + 1}`,
+      line: { width: 1.6 }
+    }));
+
+    const contrastLayout = structuredClone(baseLayout);
+    contrastLayout.showlegend = true;
+    contrastLayout.legend = { orientation: "h", y: 1.18, x: 0 };
+
+    Plotly.newPlot("contrast-chart", contrastTraces, contrastLayout, config);
+
+    Plotly.newPlot("mfcc-chart", [{
+      z: mfcc.values,
+      x: mfcc.times,
+      y: mfcc.values.map((_, i) => `MFCC ${i}`),
+      type: "heatmap",
+      colorscale: "Viridis",
+      colorbar: { title: "مقدار" }
+    }], {
+      ...baseLayout,
+      margin: { l: 78, r: 30, t: 10, b: 48 },
+      xaxis: { ...baseLayout.xaxis, title: "زمان (ثانیه)" },
+      yaxis: { ...baseLayout.yaxis, title: { text: "ضریب", standoff: 70 } }
+    }, config);
+  </script>
+  {% endif %}
+
+  <script src="../static/script.js"></script>
+
+</body>
+
+</html>
