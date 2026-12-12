@@ -2,6 +2,14 @@
    1. Global & Theme
 ========================= */
 
+@font-face {
+    font-family: "Vazirmatn";
+    src: url("/static/fonts/Vazirmatn[wght].woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -939,10 +947,6 @@ body.english-mode .eyebrow {
         width: 100%;
     }
 
-    .upload-form button {
-        flex: 1;
-    }
-
     .stats-grid {
         grid-template-columns: 1fr 1fr;
     }
@@ -1007,17 +1011,4 @@ body.english-mode .eyebrow {
 body.english-mode .footer {
     direction: ltr;
     text-align: left;
-}
-
-@media (max-width: 720px) {
-    .footer {
-        flex-direction: column;
-        align-items: stretch;
-        text-align: right;
-        gap: 10px;
-    }
-
-    body.english-mode .footer {
-        text-align: left;
-    }
 }

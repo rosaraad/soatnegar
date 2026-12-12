@@ -4,15 +4,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>آزمایشگاه تحلیل صوت</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
-
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <title>SoatNegar | صوت‌نگار</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/brand-icon.png') }}">
 </head>
 
 <body>
@@ -69,8 +63,8 @@
         <form class="upload-form" method="POST" enctype="multipart/form-data">
           <label class="file-picker" for="audio-file">انتخاب فایل صوتی</label>
           <input id="audio-file" type="file" name="audio" accept=".wav,.mp3,.m4a,.flac,.ogg,.aac" required>
+          <button type="submit">تحلیل فایل صوتی</button>
           <span id="file-name">هنوز فایلی انتخاب نشده</span>
-          <button type="submit">تحلیل فایل <span>←</span></button>
         </form>
 
         <div id="audio-preview" class="audio-preview" style="display: none;">
@@ -384,7 +378,8 @@
       <footer class="footer">
         <div class="footer-copy">
           <span data-fa="تمامی حقوق برای " data-en="All rights reserved to ">تمامی حقوق برای </span>
-          <a href="https://github.com/rosaraad" target="_blank" rel="noopener noreferrer">Rosa Raad</a>
+          <a data-fa="رزا راد" data-en="Rosa Raad" href="https://github.com/rosaraad" target="_blank"
+            rel="noopener noreferrer"></a>
           <span data-fa=" محفوظ است. © ۲۰۲۶" data-en=""></span>
         </div>
 
@@ -398,6 +393,7 @@
   </div>
 
   {% if result %}
+  <script src="{{ url_for('static', filename='js/plotly-2.35.2.min.js') }}"></script>
   <script>
     const time = {{ result.time | tojson }};
     const freq = {{ result.frequency | tojson }};
@@ -467,7 +463,7 @@
   </script>
   {% endif %}
 
-  <script src="../static/script.js"></script>
+  <script src="../static/js/script.js"></script>
 
 </body>
 

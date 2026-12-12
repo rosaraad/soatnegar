@@ -50,7 +50,7 @@ const translations = {
     "فرمت‌های مجاز: WAV، MP3، M4A، FLAC، OGG، AAC · حداکثر ۳۰ مگابایت": "Supported formats: WAV, MP3, M4A, FLAC, OGG, AAC · Maximum 30 MB",
     "انتخاب فایل صوتی": "Choose Audio File",
     "هنوز فایلی انتخاب نشده": "No file selected yet",
-    "تحلیل فایل ": "Analyze File ",
+    "تحلیل فایل صوتی": "Analyze Audio File ",
     "فایل انتخاب‌شده": "Selected File",
     "نتیجه تحلیل فایل": "File Analysis Results",
     "مدت زمان": "Duration",

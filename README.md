@@ -1,22 +1,23 @@
 # 🎧 SoatNegar – Audio Signal Analysis Dashboard
 
-SoatNegar is a web-based application for analyzing audio signals and extracting meaningful time-domain, frequency-domain, and time-frequency features.
+SoatNegar is a web-based application for audio signal analysis and feature extraction across time, frequency, and time-frequency domains.
 
-The application uses Flask as its backend and Python audio processing libraries to analyze uploaded audio files. It provides an interactive dashboard for visualizing extracted features through statistical summaries and interactive charts.
+Built with Flask and Python, it provides an interactive dashboard for visualizing audio features and their statistical summaries.
 
 ## 🌐 Live Demo
 
-You can try the deployed web application here:
-
-🔗 [SoatNegar – Audio Analysis](https://soatnegar.onrender.com/)
+[SoatNegar – Audio Analysis](https://soatnegar.onrender.com/)
 
 ## ✨ Features
 
-- Upload and analyze audio files in multiple formats (WAV, MP3, M4A, FLAC, OGG, AAC).
-- Interactive dashboard with statistical summaries and data visualizations.
-- Bilingual user interface with Persian and English language support.
-- Fully responsive design for desktop, tablet, and mobile screens.
-- Temporary audio file storage with automatic cleanup after analysis.
+- Audio upload and preview before analysis.
+- Support for WAV, MP3, M4A, FLAC, OGG, and AAC formats.
+- Extraction of time-domain, frequency-domain, and time-frequency features.
+- Interactive charts and statistical summaries.
+- Persian and English language support.
+- Responsive interface for desktop, tablet, and mobile.
+- Locally hosted Plotly.js and Vazirmatn font.
+- Temporary audio file storage.
 
 ## 📁 Project Structure
 
@@ -26,21 +27,67 @@ soatnegar-audio-analysis/
 ├── app.py
 ├── audio_features.py
 ├── requirements.txt
-├── .gitignore
+├── README.md
 │
 ├── templates/
 │   └── index.html
 │
 ├── static/
-│   ├── style.css
-│   └── script.js
+│   ├── css/
+│   │   └── style.css
+│   ├── fonts/
+│   │   └── Vazirmatn[wght].woff2
+│   ├── images/
+│   │   └── brand-icon.png
+│   └── js/
+│       ├── plotly-2.35.2.min.js
+│       └── script.js
 │
-├── uploads/
-│
-└── README.md
+└── uploads/
 ```
 
-The `uploads/` directory is created automatically when the application starts and is used for temporary audio file storage.
+## 📊 Extracted Audio Features
+
+### 1. Time-Domain Features
+
+Features describing the amplitude, energy, and temporal characteristics of the audio signal.
+
+| Feature | Description |
+|---|---|
+| RMS (Root Mean Square) | Short-term signal energy. |
+| Zero Crossing Rate (ZCR) | Frequency of signal zero crossings. |
+| Temporal Energy Centroid | Center of energy distribution over time. |
+| Peak Amplitude | Maximum absolute signal amplitude. |
+| Crest Factor | Ratio of peak amplitude to RMS amplitude. |
+| Amplitude Envelope | Instantaneous amplitude variations using the Hilbert transform. |
+
+### 2. Frequency-Domain Features
+
+Features describing the distribution and shape of the signal's frequency spectrum.
+
+| Feature | Description |
+|---|---|
+| Spectral Centroid | Center of gravity of the frequency spectrum. |
+| Spectral Bandwidth | Spread of frequencies around the spectral centroid. |
+| Spectral Contrast | Difference between spectral peaks and valleys across frequency bands. |
+| Spectral Rolloff | Frequency below which a specified proportion of spectral energy is concentrated. |
+| Spectral Flatness | Measures how noise-like or tone-like a spectrum is. |
+
+### 3. Time-Frequency Features
+
+**Mel-Frequency Cepstral Coefficients (MFCCs)** represent the spectral characteristics of audio signals over consecutive time frames.
+
+The extracted coefficients are visualized using a heatmap to show how spectral patterns change over time.
+
+## 📈 Dashboard Output
+
+The dashboard displays:
+
+- Audio metadata: duration, sample rate, number of samples, and channels.
+- Statistical summaries: mean, minimum, maximum, and standard deviation.
+- Time-domain and frequency-domain visualizations.
+- Amplitude envelope visualization.
+- MFCC heatmap.
 
 ## 🛠️ Technologies Used
 
@@ -50,9 +97,7 @@ The `uploads/` directory is created automatically when the application starts an
 - NumPy
 - SciPy
 - Plotly.js
-- HTML5
-- CSS3
-- JavaScript
+- HTML5, CSS3, JavaScript
 - Jinja2
 - Gunicorn
 
@@ -65,90 +110,40 @@ git clone https://github.com/rosaraad/soatnegar-audio-analysis.git
 cd soatnegar-audio-analysis
 ```
 
-### 2. Create a Virtual Environment
+### 2. Create and Activate a Virtual Environment
 
 ```bash
 python3 -m venv .venv
-```
-
-### 3. Activate the Virtual Environment
-
-**macOS / Linux:**
-
-```bash
 source .venv/bin/activate
 ```
 
-**Windows:**
+For Windows:
 
 ```bash
 .venv\Scripts\activate
 ```
 
-### 4. Install Dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## 🚀 Running the Application
-
-Start the Flask development server:
+## 🚀 Run Locally
 
 ```bash
 python3 app.py
 ```
 
-Open your browser and navigate to:
+Open your browser at:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-## 📊 Audio Analysis Features
-
-The application extracts features from three main domains:
-
-### 1. Time-Domain Analysis
-
-Time-domain features describe how the amplitude of an audio signal changes over time.
-
-| Feature | Description |
-|---|---|
-| RMS | Measures the short-term average energy of the signal. |
-| Zero Crossing Rate | Measures how frequently the signal crosses the zero-amplitude axis. |
-| Temporal Energy Centroid | Represents the center of energy distribution along the time axis. |
-| Amplitude Envelope | Describes changes in the signal's amplitude over time. |
-
-### 2. Frequency-Domain Analysis
-
-Frequency-domain features describe the distribution and characteristics of frequency components in an audio signal.
-
-| Feature | Description |
-|---|---|
-| Spectral Centroid | Represents the center of gravity of the frequency spectrum. |
-| Spectral Bandwidth | Measures the spread of frequencies around the spectral centroid. |
-| Spectral Contrast | Describes the difference between spectral peaks and valleys across frequency bands. |
-
-### 3. Time-Frequency Analysis
-
-The application uses Mel-Frequency Cepstral Coefficients (MFCCs) to represent the spectral characteristics of audio signals over consecutive time frames.
-
-The extracted MFCC coefficients are visualized using a heatmap, allowing users to explore how spectral patterns change over time.
-
-## 📈 Output
-
-After uploading an audio file, SoatNegar displays:
-
-- Audio metadata, including duration, sample rate, and number of samples.
-- Statistical summaries of extracted audio features.
-- Time-domain visualization charts.
-- Frequency-domain visualization charts.
-- An MFCC heatmap showing spectral feature variations over time.
-
 ## 🌐 Deployment
 
-The application is deployed as a Python Web Service on [Render](https://render.com/).
+Deployed as a Python Web Service on [Render](https://render.com/).
 
 **Build Command:**
 
