@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap"
-  
     rel="stylesheet">
 
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -28,7 +27,7 @@
         </div>
       </div>
 
-      <a class="nav-item active" href="#overview"><span>▦</span> نمای کلی</a>
+      <a class="nav-item active" href="#overview">نمای کلی</a>
       <a class="nav-item" href="#time"><span>⌁</span>ویژگی‌های حوزه زمان</a>
       <a class="nav-item" href="#frequency"><span>〰</span>ویژگی‌های حوزه فرکانس</a>
       <a class="nav-item" href="#mfcc"><span>▥</span>ویژگی‌های حوزه زمان-فرکانس</a>
@@ -63,7 +62,7 @@
           <div>
             <h2>شروع تحلیل جدید</h2>
             <p>یک فایل صوتی انتخاب کنید تا ویژگی‌های آن استخراج و نمایش داده شوند.</p>
-            <small>فرمت‌های مجاز: WAV، MP3، M4A، FLAC، OGG · حداکثر ۳۰ مگابایت</small>
+            <small>فرمت‌های مجاز: WAV، MP3، M4A، FLAC، OGG، AAC · حداکثر ۳۰ مگابایت</small>
           </div>
         </div>
 
@@ -187,6 +186,30 @@
             <p>نقطه تعادل انرژی در محور زمان است و نشان می‌دهد انرژی صوت در کدام بخش زمانی متمرکزتر است.</p>
           </article>
 
+          <article class="metric-card">
+            <div class="metric-top">
+              <h3>Peak Amplitude</h3>
+              <span class="tag" data-fa="بیشینه دامنه" data-en="Maximum Amplitude">بیشینه دامنه</span>
+            </div>
+            <strong>{{ "%.4f"|format(result.time.peak_amplitude) }}</strong>
+            <p data-fa="بیشترین قدرمطلق دامنه نمونه‌های سیگنال را نشان می‌دهد و بیانگر بیشترین دامنه ثبت‌شده در صوت است."
+              data-en="Represents the maximum absolute amplitude among the signal samples.">
+              بیشترین قدرمطلق دامنه نمونه‌های سیگنال را نشان می‌دهد و بیانگر بیشترین دامنه ثبت‌شده در صوت است.
+            </p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <h3>Crest Factor</h3>
+              <span class="tag" data-fa="نسبت قله به RMS" data-en="Peak-to-RMS Ratio">نسبت قله به RMS</span>
+            </div>
+            <strong>{{ "%.2f"|format(result.time.crest_factor) }}</strong>
+            <p data-fa="نسبت بیشترین دامنه سیگنال به مقدار RMS کل آن است و میزان برجستگی قله‌های دامنه را توصیف می‌کند."
+              data-en="Measures the ratio of peak amplitude to the overall RMS value, describing the prominence of signal peaks.">
+              نسبت بیشترین دامنه سیگنال به مقدار RMS کل آن است و میزان برجستگی قله‌های دامنه را توصیف می‌کند.
+            </p>
+          </article>
+
         </div>
 
         <article class="chart-card">
@@ -254,6 +277,31 @@
             <p>اختلاف میان قله‌ها و دره‌های انرژی در باندهای فرکانسی را توصیف می‌کند.</p>
           </article>
 
+          <article class="metric-card">
+            <div class="metric-top">
+              <h3>Spectral Rolloff</h3>
+              <span class="tag" data-fa="نقطه افت طیفی" data-en="Spectral Rolloff">نقطه افت طیفی</span>
+            </div>
+            <strong>{{ "%.1f"|format(result.frequency.spectral_rolloff.mean) }} <small>Hz</small></strong>
+            <p data-fa="فرکانسی را نشان می‌دهد که درصد مشخصی از انرژی طیف پایین‌تر از آن قرار دارد."
+              data-en="Represents the frequency below which a specified percentage of the total spectral energy is concentrated.">
+              فرکانسی را نشان می‌دهد که درصد مشخصی از انرژی طیف پایین‌تر از آن قرار دارد.
+            </p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <h3>Spectral Flatness</h3>
+              <span class="tag" data-fa="تختی طیف" data-en="Spectral Flatness">تختی طیف</span>
+            </div>
+            <strong>{{ "%.4f"|format(result.frequency.spectral_flatness.mean) }}</strong>
+            <p data-fa="میزان تخت یا پراکنده بودن طیف فرکانسی را اندازه‌گیری می‌کند. مقادیر بالاتر معمولاً نشان‌دهنده طیف نویزی‌تر هستند."
+              data-en="Measures how flat or noise-like the frequency spectrum is. Higher values generally indicate a more noise-like spectrum.">
+              میزان تخت یا پراکنده بودن طیف فرکانسی را اندازه‌گیری می‌کند. مقادیر بالاتر معمولاً نشان‌دهنده طیف نویزی‌تر
+              هستند.
+            </p>
+          </article>
+
         </div>
 
         <div class="chart-grid">
@@ -273,6 +321,18 @@
           <div id="contrast-chart" class="chart small-chart"></div>
           <p class="chart-footnote">هر خط نمایانگر یک باند فرکانسی است.</p>
         </article>
+
+        <div class="chart-grid">
+          <article class="chart-card">
+            <h3>Spectral Rolloff در طول زمان</h3>
+            <div id="rolloff-chart" class="chart small-chart"></div>
+          </article>
+
+          <article class="chart-card">
+            <h3>Spectral Flatness در طول زمان</h3>
+            <div id="flatness-chart" class="chart small-chart"></div>
+          </article>
+        </div>
 
       </section>
 
@@ -372,6 +432,9 @@
     lineChart("zcr-chart", time.rms_times, time.zcr_values, "ZCR", "#43a6c8");
     lineChart("centroid-chart", freq.times, freq.centroid_values, "Centroid", "#43a6c8", "Hz");
     lineChart("bandwidth-chart", freq.times, freq.bandwidth_values, "Bandwidth", "#e7a16d", "Hz");
+
+    lineChart("rolloff-chart", freq.times, freq.rolloff_values, "Rolloff", "#8069dc", "Hz");
+    lineChart("flatness-chart", freq.times, freq.flatness_values, "Flatness", "#43a6c8");
 
     const contrastTraces = freq.contrast_values.map((row, i) => ({
       x: freq.times,

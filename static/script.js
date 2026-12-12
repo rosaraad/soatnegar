@@ -1,3 +1,4 @@
+
 const picker = document.getElementById("audio-file");
 const preview = document.getElementById("audio-preview");
 const player = document.getElementById("audio-player");
@@ -46,7 +47,7 @@ const translations = {
     "فایل صوتی‌تان را بارگذاری کنید و ویژگی‌های سیگنال را ببینید.": "Upload an audio file and explore its signal features.",
     "شروع تحلیل جدید": "Start New Analysis",
     "یک فایل صوتی انتخاب کنید تا ویژگی‌های آن استخراج و نمایش داده شوند.": "Choose an audio file to extract and display its features.",
-    "فرمت‌های مجاز: WAV، MP3، M4A، FLAC، OGG · حداکثر ۳۰ مگابایت": "Supported formats: WAV, MP3, M4A, FLAC, OGG · Maximum 30 MB",
+    "فرمت‌های مجاز: WAV، MP3، M4A، FLAC، OGG، AAC · حداکثر ۳۰ مگابایت": "Supported formats: WAV, MP3, M4A, FLAC, OGG, AAC · Maximum 30 MB",
     "انتخاب فایل صوتی": "Choose Audio File",
     "هنوز فایلی انتخاب نشده": "No file selected yet",
     "تحلیل فایل ": "Analyze File ",
@@ -67,6 +68,10 @@ const translations = {
     "نرخ عبور سیگنال از صفر را اندازه می‌گیرد. مقدار بیشتر می‌تواند با مؤلفه‌های پرفرکانس یا نویز همراه باشد.": "Measures how often the signal crosses zero. Higher values may be associated with high-frequency components or noise.",
     "مرکز زمانی انرژی": "Temporal Energy Center",
     "نقطه تعادل انرژی در محور زمان است و نشان می‌دهد انرژی صوت در کدام بخش زمانی متمرکزتر است.": "The balance point of energy over time, indicating where audio energy is more concentrated.",
+    "بیشینه دامنه": "Maximum Amplitude",
+    "بیشترین قدرمطلق دامنه نمونه‌های سیگنال را نشان می‌دهد و بیانگر بیشترین دامنه ثبت‌شده در صوت است.": "Represents the maximum absolute amplitude among the signal samples.",
+    "نسبت قله به RMS": "Peak-to-RMS Ratio",
+    "نسبت بیشترین دامنه سیگنال به مقدار RMS کل آن است و میزان برجستگی قله‌های دامنه را توصیف می‌کند.": "Measures the ratio of peak amplitude to the overall RMS value, describing the prominence of signal peaks.",
     "پوش دامنه و تغییرات شدت سیگنال در طول زمان": "Amplitude envelope and signal intensity changes over time",
     "دامنه": "Amplitude",
     "RMS در طول زمان": "RMS Over Time",
@@ -78,6 +83,12 @@ const translations = {
     "میزان پراکندگی انرژی فرکانسی پیرامون مرکز طیف را نشان می‌دهد.": "Measures the spread of frequency energy around the spectral centroid.",
     "تضاد طیفی": "Spectral Contrast",
     "اختلاف میان قله‌ها و دره‌های انرژی در باندهای فرکانسی را توصیف می‌کند.": "Describes the difference between spectral peaks and valleys across frequency bands.",
+    "نقطه افت طیفی": "Spectral Rolloff",
+    "فرکانسی را نشان می‌دهد که درصد مشخصی از انرژی طیف پایین‌تر از آن قرار دارد.": "Represents the frequency below which a specified percentage of the total spectral energy is concentrated.",
+    "تختی طیف": "Spectral Flatness",
+    "میزان تخت یا پراکنده بودن طیف فرکانسی را اندازه‌گیری می‌کند. مقادیر بالاتر معمولاً نشان‌دهنده طیف نویزی‌تر هستند.": "Measures how flat or noise-like the frequency spectrum is. Higher values generally indicate a more noise-like spectrum.",
+    "Spectral Rolloff در طول زمان": "Spectral Rolloff Over Time",
+    "Spectral Flatness در طول زمان": "Spectral Flatness Over Time",
     "Spectral Centroid در طول زمان": "Spectral Centroid Over Time",
     "Spectral Bandwidth در طول زمان": "Spectral Bandwidth Over Time",
     "Spectral Contrast در باندهای مختلف": "Spectral Contrast Across Frequency Bands",
@@ -85,7 +96,7 @@ const translations = {
     "ویژگی‌های زمان ـ فرکانس": "Time-Frequency Features",
     "نمایش تغییر ویژگی‌های طیفی در طول زمان": "Visualization of spectral feature changes over time",
     "نمایش ۱۳ ضریب MFCC در فریم‌های متوالی صوت": "Visualization of 13 MFCC coefficients across consecutive audio frames",
-    "ضرایب MFCC خلاصه‌ای فشرده از شکل طیف هستند و الگوی کلی آن‌ها برای تحلیل و مقایسه استفاده می‌شود.": "MFCC coefficients provide a compact representation of the spectral shape. Their overall patterns are useful for analysis and comparison.",
+    "ضرایب MFCC خلاصه‌ای فشرده از شکل طیف هستند و الگوی کلی آن‌ها برای تحلیل و مقایسه استفاده می‌شود.": "MFCC coefficients provide a compact representation of the spectral shape. Their overall patterns are used for analysis and comparison.",
     "آماده‌ی بررسی سیگنال هستیم": "Ready to Explore Your Audio",
     "بعد از انتخاب فایل، نمودارها و مقادیر ویژگی‌ها در همین صفحه نمایش داده می‌شوند.": "After selecting a file, its charts and feature values will appear here.",
     "مقدار": "Value",
@@ -159,7 +170,9 @@ function changeLanguage(language) {
             "zcr-chart",
             "centroid-chart",
             "bandwidth-chart",
-            "contrast-chart"
+            "contrast-chart",
+            "rolloff-chart",
+            "flatness-chart"
         ].forEach(id => {
             const chart = document.getElementById(id);
             if (chart && chart.data) {
