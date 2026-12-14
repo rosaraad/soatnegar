@@ -532,6 +532,8 @@ input {
 }
 
 .metric-card {
+    display: flex;
+    flex-direction: column;
     padding: 17px 18px;
     min-width: 0;
     transition: .2s ease;
@@ -539,6 +541,7 @@ input {
 
 .metric-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -554,18 +557,21 @@ input {
     color: var(--ink);
 }
 
+.metric-top h3 {
+    flex: 0 0 auto;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
 .tag {
+    max-width: 100%;
     font-size: 12px;
     color: var(--accent);
     background: var(--accent-soft);
     padding: 5px 8px;
     border-radius: 20px;
-    white-space: nowrap;
-}
-
-.metric-card {
-    display: flex;
-    flex-direction: column;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .metric-card>strong {
@@ -593,9 +599,6 @@ input {
 }
 
 .mini-values {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 13px;
     font-size: 12px;
     color: var(--muted);
     margin-top: auto;
@@ -656,10 +659,6 @@ input {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 13px;
-}
-
-.chart-grid .chart-card {
-    margin-bottom: 13px;
 }
 
 .chart-footnote {
@@ -916,15 +915,26 @@ body.english-mode .eyebrow {
         grid-template-columns: 1fr;
     }
 
-
-    .stat-info {
-        flex-direction: row;
-        align-items: center;
-        gap: 10px;
-    }
 }
 
 @media (max-width: 720px) {
+    .metric-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .mini-values {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        align-items: center;
+        column-gap: 8px;
+        row-gap: 6px;
+    }
+
+    .mini-values i {
+        display: none;
+    }
+
     .sidebar {
         display: none;
     }
@@ -1011,4 +1021,28 @@ body.english-mode .eyebrow {
 body.english-mode .footer {
     direction: ltr;
     text-align: left;
+}
+
+/* =========================
+   Keyboard Accessibility
+========================= */
+
+.nav-item:focus-visible,
+.upload-form button:focus-visible,
+.language-switch:focus-visible,
+.footer-copy a:focus-visible,
+.footer-links a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
