@@ -141,22 +141,6 @@ Open your browser at:
 http://127.0.0.1:5000
 ```
 
-## 🌐 Deployment
-
-Deployed as a Python Web Service on [Render](https://render.com/).
-
-**Build Command:**
-
-```bash
-pip install -r requirements.txt
-```
-
-**Start Command:**
-
-```bash
-gunicorn app:app
-```
-
 ## 👩‍💻 Author
 
 **Rosa Raad**
