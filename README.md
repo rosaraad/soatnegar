@@ -1,4 +1,4 @@
-# 🎧 SoatNegar – Audio Signal Analysis Dashboard
+# 🎧 SoatNegar
 
 SoatNegar is a web-based application for audio signal analysis and feature extraction across time, frequency, and time-frequency domains.
 
